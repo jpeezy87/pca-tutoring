@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peer Tutoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --ink: #14213d;
+  --ink-2: #4a5470;
+  --muted: #8a92a8;
+  --line: #e3e6ee;
+  --bg: #f7f5f0;
+  --card: #ffffff;
+  --accent: #e4572e;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde9e2;
+  --good: #2a9d6f;
+  --good-soft: #e1f4ec;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(20,33,61,.06), 0 6px 20px rgba(20,33,61,.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.5;
+}
+h1, h2, h3 { font-family: Fraunces, Georgia, serif; line-height: 1.15; margin: 0 0 .4em; }
+h1 { font-size: 2rem; } h2 { font-size: 1.45rem; } h3 { font-size: 1.1rem; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 12px 24px; background: var(--ink); color: #fff; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: Fraunces, serif; font-weight: 700; font-size: 1.2rem; }
+.brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent); }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a, nav button {
+  background: none; border: 0; color: #c9cfdf; text-decoration: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 500;
+}
+nav a:hover, nav button:hover { color: #fff; background: rgba(255,255,255,.08); }
+nav a.active { color: #fff; background: rgba(255,255,255,.14); }
+.demo-banner { background: #fff4d6; color: #6b5200; text-align: center; padding: 8px 16px; font-size: .9rem; }
+.demo-banner button { background: none; border: 0; text-decoration: underline; cursor: pointer; color: inherit; }
+
+main { max-width: 1040px; margin: 0 auto; padding: 32px 24px 80px; }
+.loading { color: var(--muted); padding: 60px 0; text-align: center; }
+
+/* building blocks */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+.stack > * + * { margin-top: 16px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+.muted { color: var(--muted); }
+.sub { color: var(--ink-2); }
+.small { font-size: .86rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line);
+  background: #fff; padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; text-decoration: none;
+}
+.btn:hover { border-color: #c8cdda; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(.95); }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.danger { color: #b3261e; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.big { padding: 13px 22px; font-size: 1.02rem; }
+
+label.field { display: block; }
+label.field > span { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 6px; }
+input[type=text], input[type=email], input[type=time], select, textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+textarea { min-height: 80px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } main { padding: 20px 14px 60px; } }
+
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #eef0f5; color: var(--ink-2); font-size: .8rem; font-weight: 500; }
+.pill.accent { background: var(--accent-soft); color: #a83a19; }
+.pill.good { background: var(--good-soft); color: #1d7552; }
+
+/* role picker */
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.choice { border: 2px solid var(--line); border-radius: var(--radius); padding: 18px; cursor: pointer; background: #fff; text-align: left; }
+.choice.on { border-color: var(--accent); background: #fffaf8; }
+.choice b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+
+/* subject checkboxes */
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.check { position: relative; }
+.check input { position: absolute; opacity: 0; }
+.check span { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: .88rem; }
+.check input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+.check input:focus-visible + span { outline: 2px solid var(--accent); }
+
+/* login */
+.login-wrap { min-height: 82vh; display: grid; place-items: center; }
+.login { max-width: 440px; width: 100%; text-align: center; padding: 36px 30px; }
+.login .brand-mark { width: 54px; height: 54px; border-radius: 14px; font-size: 1.6rem; color: #fff; margin: 0 auto 16px; }
+.google-btn { width: 100%; }
+.err { color: #b3261e; font-size: .9rem; margin-top: 10px; }
+.or { margin: 18px 0; color: var(--muted); font-size: .85rem; }
+
+/* tutor list */
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.toolbar input { flex: 2 1 240px; } .toolbar select { flex: 1 1 160px; width: auto; }
+.tutor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.tutor-card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; transition: transform .12s ease; }
+.tutor-card:hover { transform: translateY(-2px); }
+.avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; flex: none; }
+.avatar.lg { width: 64px; height: 64px; font-size: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.empty { text-align: center; padding: 48px 20px; color: var(--ink-2); }
+
+/* booking */
+.day-block + .day-block { margin-top: 18px; }
+.day-head { font-weight: 600; margin-bottom: 8px; }
+.day-head .muted { font-weight: 400; }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slot:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.slot:disabled { background: #f1f2f6; color: #b5bacb; text-decoration: line-through; cursor: not-allowed; }
+.legend { display: flex; gap: 14px; font-size: .85rem; color: var(--muted); }
+
+/* availability editor */
+.avail-day { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
+.avail-day:first-of-type { border-top: 0; }
+.avail-day .dname { font-weight: 600; padding-top: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border-radius: 999px; background: var(--good-soft); color: #1d7552; font-weight: 600; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.chip button { border: 0; background: rgba(0,0,0,.06); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; color: inherit; line-height: 1; }
+.adder { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.adder input[type=time] { width: 130px; padding: 6px 8px; }
+.adder .btn { padding: 6px 12px; }
+@media (max-width: 640px) { .avail-day { grid-template-columns: 1fr; gap: 6px; } }
+
+/* sessions */
+.session { display: flex; gap: 16px; align-items: flex-start; }
+.session + .session { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+.datebox { flex: none; width: 64px; text-align: center; border-radius: 12px; background: var(--ink); color: #fff; padding: 8px 0; }
+.datebox .m { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.datebox .d { font-family: Fraunces, serif; font-size: 1.6rem; line-height: 1; }
+.session.past .datebox { background: #c4c9d6; }
+.session .grow { flex: 1; min-width: 0; }
+
+/* modal + toast */
+.backdrop { position: fixed; inset: 0; background: rgba(20,33,61,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal { width: 100%; max-width: 460px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: var(--shadow); z-index: 60; }
+.toast.bad { background: #b3261e; }
+
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#/tutors"><span class="brand-mark">✎</span><span id="brand-name">Peer Tutoring</span></a>
+    <nav id="nav"></nav>
+  </header>
+  <div id="demo-banner" class="demo-banner" hidden></div>
+  <main id="app"><div class="loading">Loading…</div></main>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module">
+
+// ---- config.js ----
+// =====================================================================
+//  SETTINGS — this is the only file you need to edit.
+// =====================================================================
+
+// 1) Your school's email domain — everything after the @.
+//    Only people with this email can sign in.
+const SCHOOL_DOMAIN = "pacificachristian.org";
+
+// 2) Name shown at the top of the site.
+const SITE_NAME = "Peer Tutoring";
+
+// 3) Campuses people can pick on their profile.
+const CAMPUSES = ["Main Campus", "Seawolf Campus"];
+
+// 4) Subjects tutors can choose from (add or remove freely).
+const SUBJECTS = [
+  "Algebra", "Geometry", "Precalculus", "Calculus", "Statistics",
+  "Biology", "Chemistry", "Physics",
+  "English", "Writing / Essays", "History", "Economics",
+  "Spanish", "French", "Chinese", "Computer Science", "SAT / ACT Prep",
+];
+
+// 5) How many weeks ahead students can book.
+const WEEKS_AHEAD = 2;
+
+// 6) Paste your Firebase config here (Firebase console → Project settings →
+//    Your apps → Web app → "SDK setup and configuration" → Config).
+//    While apiKey still says "PASTE_HERE", the site runs in DEMO MODE:
+//    fake logins, data saved only in your own browser.
+const firebaseConfig = {
+  apiKey: "AIzaSyClNnd5IKFelu4XW-8G6rzIJMA_pMLaDPE",
+  authDomain: "student-tutor-5c77e.firebaseapp.com",
+  projectId: "student-tutor-5c77e",
+  storageBucket: "student-tutor-5c77e.firebasestorage.app",
+  messagingSenderId: "401842539259",
+  appId: "1:401842539259:web:debc6d1b104a199569be5e",
+  measurementId: "G-EW0VFRG98R",
+};
+
+// ---- data.js ----
+// Data layer. Uses Firebase when config.js has a real config,
+// otherwise a "demo mode" that keeps everything in this browser.
+
+const DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey === "PASTE_HERE";
+
+const slotId = (tutorId, date, time) => `${tutorId}_${date}_${time}`;
+
+// Domain not filled in yet → demo accepts any email so you can try it.
+const DOMAIN_SET = SCHOOL_DOMAIN && SCHOOL_DOMAIN !== "yourschool.org";
+
+function isSchoolEmail(email) {
+  if (typeof email !== "string" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return false;
+  if (DEMO && !DOMAIN_SET) return true;
+  return email.trim().toLowerCase().endsWith("@" + SCHOOL_DOMAIN.toLowerCase());
+}
+
+class SlotTakenError extends Error {
+  constructor() { super("Sorry — someone just booked that time. Pick another slot."); }
+}
+
+let impl;
+
+// ---------------------------------------------------------------------
+// Firebase implementation
+// ---------------------------------------------------------------------
+async function firebaseImpl() {
+  const V = "10.12.2";
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+
+  const app = initializeApp(firebaseConfig);
+  const auth = A.getAuth(app);
+  const db = F.getFirestore(app);
+
+  return {
+    onAuth(cb) {
+      A.onAuthStateChanged(auth, async (u) => {
+        if (!u) return cb(null);
+        if (!isSchoolEmail(u.email)) {
+          await A.signOut(auth);
+          return cb(null, `Please use your @${SCHOOL_DOMAIN} school email.`);
+        }
+        cb({ uid: u.uid, email: u.email, name: u.displayName || "" });
+      });
+    },
+    async signIn() {
+      const p = new A.GoogleAuthProvider();
+      p.setCustomParameters({ hd: SCHOOL_DOMAIN, prompt: "select_account" });
+      await A.signInWithPopup(auth, p);
+    },
+    signOut: () => A.signOut(auth),
+
+    async getProfile(uid) {
+      const s = await F.getDoc(F.doc(db, "users", uid));
+      return s.exists() ? { uid, ...s.data() } : null;
+    },
+    async saveProfile(uid, data) {
+      await F.setDoc(F.doc(db, "users", uid), data, { merge: true });
+    },
+    async listTutors() {
+      const q = F.query(F.collection(db, "users"), F.where("role", "==", "tutor"));
+      const s = await F.getDocs(q);
+      return s.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    },
+    async takenSlots(tutorId) {
+      const q = F.query(F.collection(db, "taken"), F.where("tutorId", "==", tutorId));
+      const s = await F.getDocs(q);
+      return new Set(s.docs.map((d) => d.id));
+    },
+    async book(b) {
+      const id = slotId(b.tutorId, b.date, b.time);
+      const batch = F.writeBatch(db);
+      batch.set(F.doc(db, "taken", id), { tutorId: b.tutorId, date: b.date, time: b.time });
+      batch.set(F.doc(db, "bookings", id), { ...b, createdAt: F.serverTimestamp() });
+      try { await batch.commit(); }
+      catch (e) {
+        if (e.code === "permission-denied") {
+          const t = await F.getDoc(F.doc(db, "taken", id)).catch(() => null);
+          if (t?.exists()) throw new SlotTakenError();
+          throw new Error("Permission denied. The tutor may have just changed their times, or firestore.rules needs your school domain.");
+        }
+        throw e;
+      }
+    },
+    async myBookings(uid) {
+      const col = F.collection(db, "bookings");
+      const [a, b] = await Promise.all([
+        F.getDocs(F.query(col, F.where("studentId", "==", uid))),
+        F.getDocs(F.query(col, F.where("tutorId", "==", uid))),
+      ]);
+      const out = new Map();
+      [...a.docs, ...b.docs].forEach((d) => out.set(d.id, { id: d.id, ...d.data() }));
+      return [...out.values()];
+    },
+    async cancel(id) {
+      const batch = F.writeBatch(db);
+      batch.delete(F.doc(db, "bookings", id));
+      batch.delete(F.doc(db, "taken", id));
+      await batch.commit();
+    },
+  };
+}
+
+// ---------------------------------------------------------------------
+// Demo implementation (localStorage only — for trying the site out)
+// ---------------------------------------------------------------------
+function demoImpl() {
+  const KEY = "tutorDemo_v2";
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+  };
+  let st = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+  if (!st) { st = { me: null, users: {}, bookings: {} }; save(); }
+
+  let listener = () => {};
+  const authUser = () => st.me ? { uid: st.me, email: st.users[st.me]?.email || st.pending?.email, name: st.users[st.me]?.name || st.pending?.name || "" } : null;
+  const delay = (v) => new Promise((r) => setTimeout(() => r(v), 80));
+
+  return {
+    onAuth(cb) { listener = cb; cb(authUser()); },
+    async signIn({ email, name }) {
+      email = email.trim().toLowerCase();
+      if (!isSchoolEmail(email)) throw new Error(DOMAIN_SET ? `Please use your @${SCHOOL_DOMAIN} school email.` : "Enter a valid email address.");
+      let uid = Object.keys(st.users).find((k) => st.users[k].email === email);
+      if (!uid) { uid = "u-" + email.split("@")[0].replace(/[^a-z0-9]/g, ""); st.pending = { email, name }; }
+      st.me = uid; save(); listener(authUser());
+    },
+    async signOut() { st.me = null; st.pending = null; save(); listener(null); },
+    async getProfile(uid) { return delay(st.users[uid] ? { uid, ...st.users[uid] } : null); },
+    async saveProfile(uid, data) { st.users[uid] = { ...(st.users[uid] || {}), ...data }; save(); return delay(); },
+    async listTutors() {
+      return delay(Object.entries(st.users).filter(([, u]) => u.role === "tutor").map(([uid, u]) => ({ uid, ...u })));
+    },
+    async takenSlots(tutorId) {
+      return delay(new Set(Object.keys(st.bookings).filter((id) => st.bookings[id].tutorId === tutorId)));
+    },
+    async book(b) {
+      const id = slotId(b.tutorId, b.date, b.time);
+      if (st.bookings[id]) throw new SlotTakenError();
+      st.bookings[id] = { ...b, createdAt: Date.now() }; save(); return delay();
+    },
+    async myBookings(uid) {
+      return delay(Object.entries(st.bookings)
+        .filter(([, b]) => b.studentId === uid || b.tutorId === uid)
+        .map(([id, b]) => ({ id, ...b })));
+    },
+    async cancel(id) { delete st.bookings[id]; save(); return delay(); },
+    reset() { try { localStorage.removeItem(KEY); } catch {} location.reload(); },
+  };
+}
+
+async function getData() {
+  if (!impl) impl = DEMO ? demoImpl() : await firebaseImpl();
+  return impl;
+}
+
+// ---- app.js ----
+
+// ---------- helpers ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = $("#app");
+
+const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]; // matches Date.getDay()
+const WEEK_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const pad = (n) => String(n).padStart(2, "0");
+const dateKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDate = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fromMin = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+function fmtTime(t) {
+  const [h, m] = t.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
+}
+function fmtDate(k, long = false) {
+  const d = parseDate(k);
+  const wd = DAY_NAMES[DAY_KEYS[d.getDay()]];
+  return `${long ? wd : wd.slice(0, 3)}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+const isPast = (date, time) => new Date(`${date}T${time}:00`) <= new Date();
+const initials = (n) => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+function avatarColor(s) {
+  const colors = ["#e4572e", "#2a9d6f", "#3d5a80", "#9c6644", "#7b2cbf", "#d1495b", "#00798c", "#c08b00"];
+  let h = 0; for (const c of s || "") h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return colors[h % colors.length];
+}
+const avatar = (name, cls = "") => `<div class="avatar ${cls}" style="background:${avatarColor(name)}">${esc(initials(name))}</div>`;
+
+function toast(msg, bad = false) {
+  const t = $("#toast");
+  t.textContent = msg; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 3200);
+}
+function modal(html, onMount) {
+  const root = $("#modal-root");
+  root.innerHTML = `<div class="backdrop"><div class="card modal stack">${html}</div></div>`;
+  const close = () => (root.innerHTML = "");
+  $(".backdrop", root).addEventListener("click", (e) => { if (e.target.classList.contains("backdrop")) close(); });
+  onMount?.($(".modal", root), close);
+  return close;
+}
+
+// ---------- state ----------
+let data, user = null, profile = null;
+
+async function boot() {
+  document.title = SITE_NAME;
+  $("#brand-name").textContent = SITE_NAME;
+  data = await getData();
+  if (DEMO) {
+    const b = $("#demo-banner");
+    b.hidden = false;
+    b.innerHTML = `Demo mode — nothing is saved online, only in this browser. Add your Firebase settings in <code>config.js</code> to go live. <button id="reset-demo">Reset demo</button>`;
+    $("#reset-demo").onclick = () => data.reset();
+  }
+  data.onAuth(async (u, err) => {
+    user = u;
+    if (!u) { profile = null; return renderLogin(err); }
+    profile = await data.getProfile(u.uid);
+    route();
+  });
+  window.addEventListener("hashchange", () => user && route());
+}
+
+// ---------- routing ----------
+function route() {
+  $("#modal-root").innerHTML = "";
+  window.onbeforeunload = null;
+  if (!profile || !profile.role) return renderProfile(true);
+  const [, page, arg] = location.hash.split("/");
+  renderNav(page || "tutors");
+  window.scrollTo(0, 0);
+  switch (page) {
+    case "tutor": return renderTutor(arg);
+    case "sessions": return renderSessions();
+    case "availability": return profile.role === "tutor" ? renderAvailability() : (location.hash = "#/tutors");
+    case "profile": return renderProfile(false);
+    default: return renderTutors();
+  }
+}
+
+function renderNav(active) {
+  $("#topbar").hidden = false;
+  const link = (h, label, key) => `<a href="#/${h}" class="${active === key ? "active" : ""}">${label}</a>`;
+  $("#nav").innerHTML = [
+    link("tutors", "Find a tutor", "tutors"),
+    link("sessions", "My sessions", "sessions"),
+    profile.role === "tutor" ? link("availability", "My availability", "availability") : "",
+    link("profile", "Profile", "profile"),
+    `<button id="signout">Sign out</button>`,
+  ].join("");
+  $("#signout").onclick = () => data.signOut();
+}
+
+// ---------- login ----------
+function renderLogin(err) {
+  $("#topbar").hidden = true;
+  app.innerHTML = `
+    <div class="login-wrap">
+      <div class="card login">
+        <div class="brand-mark">✎</div>
+        <h1>${esc(SITE_NAME)}</h1>
+        <p class="sub">Book time with student tutors at school. Sign in with your ${SCHOOL_DOMAIN === "yourschool.org" ? "<b>school email</b>" : `<b>@${esc(SCHOOL_DOMAIN)}</b> email`}.</p>
+        ${DEMO ? `
+          <form id="demo-form" class="stack" style="text-align:left;margin-top:20px">
+            <label class="field"><span>Your name</span><input type="text" name="name" required placeholder="Jordan Lee"></label>
+            <label class="field"><span>School email</span><input type="email" name="email" required placeholder="${SCHOOL_DOMAIN === "yourschool.org" ? "you@school.org" : "you@" + esc(SCHOOL_DOMAIN)}"></label>
+            <button class="btn primary big google-btn" type="submit">Sign in (demo)</button>
+          </form>
+        ` : `
+          <button class="btn dark big google-btn" id="google" style="margin-top:20px">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Sign in with Google
+          </button>`}
+        <div class="err" id="login-err">${esc(err || "")}</div>
+      </div>
+    </div>`;
+  const showErr = (e) => ($("#login-err").textContent = e.message || String(e));
+  if (DEMO) {
+    $("#demo-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try { await data.signIn({ name: f.get("name"), email: f.get("email") }); } catch (x) { showErr(x); }
+    };
+  } else {
+    $("#google").onclick = async () => {
+      try { await data.signIn(); }
+      catch (x) { if (x.code !== "auth/popup-closed-by-user") showErr(x); }
+    };
+  }
+}
+
+// ---------- profile ----------
+function renderProfile(first) {
+  if (first) { $("#topbar").hidden = true; } else renderNav("profile");
+  const p = profile || {};
+  let role = p.role || "";
+  app.innerHTML = `
+    <div style="max-width:640px;margin:0 auto" class="stack">
+      <div>
+        <h1>${first ? "Set up your profile" : "Your profile"}</h1>
+        <p class="sub">${esc(user.email)}</p>
+      </div>
+      <form id="pf" class="card stack">
+        <div>
+          <label class="field"><span>I am a…</span></label>
+          <div class="choice-grid">
+            <button type="button" class="choice ${role === "student" ? "on" : ""}" data-role="student"><b>Student</b><span class="muted small">I want help and will book tutors.</span></button>
+            <button type="button" class="choice ${role === "tutor" ? "on" : ""}" data-role="tutor"><b>Student tutor</b><span class="muted small">I help others and set my open times.</span></button>
+          </div>
+        </div>
+        <label class="field"><span>Full name</span><input type="text" name="name" required maxlength="60" value="${esc(p.name || user.name)}"></label>
+        <div class="grid2">
+          <label class="field"><span>Campus</span>
+            <select name="campus" required>${CAMPUSES.map((c) => `<option ${p.campus === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+          </label>
+          <label class="field"><span>Grade</span>
+            <select name="grade" required>${["9", "10", "11", "12"].map((g) => `<option ${p.grade === g ? "selected" : ""}>${g}</option>`).join("")}</select>
+          </label>
+        </div>
+        <div id="tutor-fields" class="stack" ${role === "tutor" ? "" : "hidden"}>
+          <div>
+            <label class="field"><span>Subjects you can tutor</span></label>
+            <div class="checks">${SUBJECTS.map((s) => `<label class="check"><input type="checkbox" name="subjects" value="${esc(s)}" ${(p.subjects || []).includes(s) ? "checked" : ""}><span>${esc(s)}</span></label>`).join("")}</div>
+          </div>
+          <label class="field"><span>Short bio</span><textarea name="bio" maxlength="400" placeholder="Classes you've taken, scores, how you like to help…">${esc(p.bio || "")}</textarea></label>
+        </div>
+        <div class="err" id="pf-err"></div>
+        <div class="row"><button class="btn primary big" type="submit">${first ? "Continue" : "Save profile"}</button>
+        ${first ? `<button class="btn ghost" type="button" id="pf-out">Sign out</button>` : ""}</div>
+      </form>
+    </div>`;
+  $$(".choice").forEach((b) => (b.onclick = () => {
+    role = b.dataset.role;
+    $$(".choice").forEach((x) => x.classList.toggle("on", x === b));
+    $("#tutor-fields").hidden = role !== "tutor";
+  }));
+  $("#pf-out")?.addEventListener("click", () => data.signOut());
+  $("#pf").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const err = $("#pf-err");
+    if (!role) return (err.textContent = "Pick Student or Student tutor.");
+    const subjects = f.getAll("subjects");
+    if (role === "tutor" && !subjects.length) return (err.textContent = "Pick at least one subject you can tutor.");
+    const upd = {
+      name: f.get("name").trim(), email: user.email, role,
+      campus: f.get("campus"), grade: f.get("grade"),
+      subjects: role === "tutor" ? subjects : [],
+      bio: role === "tutor" ? f.get("bio").trim() : "",
+    };
+    if (role === "tutor" && !p.availability) {
+      upd.availability = Object.fromEntries(WEEK_ORDER.map((d) => [d, []]));
+      upd.sessionLength = 30;
+    }
+    try {
+      await data.saveProfile(user.uid, upd);
+      profile = { uid: user.uid, ...p, ...upd };
+      toast("Profile saved");
+      const needsTimes = role === "tutor" && !WEEK_ORDER.some((d) => profile.availability?.[d]?.length);
+      const target = needsTimes ? "#/availability" : first ? "#/tutors" : "#/profile";
+      if (location.hash !== target) location.hash = target; else route();
+    } catch (x) { err.textContent = x.message; }
+  };
+}
+
+// ---------- tutor list ----------
+async function renderTutors() {
+  app.innerHTML = `<div class="loading">Loading tutors…</div>`;
+  const tutors = (await data.listTutors()).filter((t) => t.uid !== user.uid);
+  const slotsPerWeek = (t) => WEEK_ORDER.reduce((n, d) => n + (t.availability?.[d]?.length || 0), 0);
+  app.innerHTML = `
+    <div class="row spread" style="margin-bottom:14px">
+      <div><h1>Find a tutor</h1><p class="sub" style="margin:0">Pick a tutor, then choose a time that works.</p></div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="q" placeholder="Search by name or subject…">
+      <select id="subj"><option value="">All subjects</option>${SUBJECTS.map((s) => `<option>${esc(s)}</option>`).join("")}</select>
+      <select id="camp"><option value="">All campuses</option>${CAMPUSES.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
+    </div>
+    <div id="list"></div>`;
+  const draw = () => {
+    const q = $("#q").value.trim().toLowerCase(), s = $("#subj").value, c = $("#camp").value;
+    const shown = tutors
+      .filter((t) => !s || (t.subjects || []).includes(s))
+      .filter((t) => !c || t.campus === c)
+      .filter((t) => !q || (t.name + " " + (t.subjects || []).join(" ")).toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    $("#list").innerHTML = shown.length ? `<div class="tutor-grid">${shown.map((t) => `
+      <a class="card tutor-card" href="#/tutor/${esc(t.uid)}">
+        <div class="row">${avatar(t.name)}<div><h3 style="margin:0">${esc(t.name)}</h3><div class="muted small">Grade ${esc(t.grade)} · ${esc(t.campus)}</div></div></div>
+        ${t.bio ? `<div class="sub small">${esc(t.bio.length > 110 ? t.bio.slice(0, 110) + "…" : t.bio)}</div>` : ""}
+        <div class="tags">${(t.subjects || []).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+        <div class="row spread small"><span class="pill ${slotsPerWeek(t) ? "good" : ""}">${slotsPerWeek(t) ? `${slotsPerWeek(t)} open times / week` : "No times set yet"}</span><span class="muted">${esc(t.sessionLength || 30)} min sessions</span></div>
+      </a>`).join("")}</div>`
+      : `<div class="card empty">${tutors.length ? "No tutors match that search." : "No tutors have signed up yet. Check back soon!"}</div>`;
+  };
+  ["#q", "#subj", "#camp"].forEach((s) => $(s).addEventListener("input", draw));
+  draw();
+}
+
+// ---------- single tutor + booking ----------
+async function renderTutor(uid) {
+  app.innerHTML = `<div class="loading">Loading…</div>`;
+  const [t, taken] = await Promise.all([data.getProfile(uid), data.takenSlots(uid)]);
+  if (!t || t.role !== "tutor") { app.innerHTML = `<div class="card empty">Tutor not found. <a href="#/tutors">Back to tutors</a></div>`; return; }
+  const self = uid === user.uid;
+
+  // Build the next N weeks of dates that have slots.
+  const days = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let i = 0; i < WEEKS_AHEAD * 7; i++) {
+    const d = new Date(today); d.setDate(today.getDate() + i);
+    const key = dateKey(d);
+    const times = [...(t.availability?.[DAY_KEYS[d.getDay()]] || [])].sort();
+    const slots = times.filter((tm) => !isPast(key, tm)).map((tm) => ({ time: tm, taken: taken.has(slotId(uid, key, tm)) }));
+    if (slots.length) days.push({ key, slots });
+  }
+  const openCount = days.reduce((n, d) => n + d.slots.filter((s) => !s.taken).length, 0);
+
+  app.innerHTML = `
+    <p><a href="#/tutors" class="sub small">← All tutors</a></p>
+    <div class="card stack">
+      <div class="row">${avatar(t.name, "lg")}<div><h1 style="margin:0">${esc(t.name)}</h1><div class="sub">Grade ${esc(t.grade)} · ${esc(t.campus)} · ${esc(t.sessionLength || 30)}-minute sessions</div></div></div>
+      ${t.bio ? `<p style="margin:0">${esc(t.bio)}</p>` : ""}
+      <div class="tags">${(t.subjects || []).map((x) => `<span class="pill accent">${esc(x)}</span>`).join("")}</div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="row spread" style="margin-bottom:14px">
+        <h2 style="margin:0">${self ? "How students see your times" : "Pick a time"}</h2>
+        <div class="legend"><span>${openCount} open in the next ${WEEKS_AHEAD} weeks</span></div>
+      </div>
+      ${days.length ? days.map((d) => `
+        <div class="day-block">
+          <div class="day-head">${fmtDate(d.key, true)}</div>
+          <div class="slots">${d.slots.map((s) => `<button class="slot" data-date="${d.key}" data-time="${s.time}" ${s.taken || self ? "disabled" : ""} title="${s.taken ? "Already booked" : ""}">${fmtTime(s.time)}</button>`).join("")}</div>
+        </div>`).join("")
+      : `<div class="empty">${self ? `You haven't added any times yet. <a href="#/availability">Add your availability</a>.` : `${esc(t.name.split(" ")[0])} doesn't have any open times right now.`}</div>`}
+    </div>`;
+
+  $$(".slot:not(:disabled)").forEach((b) => (b.onclick = () => openBooking(t, b.dataset.date, b.dataset.time)));
+}
+
+function openBooking(t, date, time) {
+  const subjects = t.subjects || [];
+  modal(`
+    <h2>Book ${esc(t.name.split(" ")[0])}</h2>
+    <div class="sub"><b>${fmtDate(date, true)}</b> at <b>${fmtTime(time)}</b> · ${esc(t.sessionLength || 30)} min · ${esc(t.campus)}</div>
+    <label class="field"><span>Subject</span><select id="b-subj">${subjects.map((s) => `<option>${esc(s)}</option>`).join("")}</select></label>
+    <label class="field"><span>What do you need help with? <span class="muted">(optional)</span></span><textarea id="b-note" maxlength="300" placeholder="e.g. Unit 4 test on derivatives, struggling with chain rule"></textarea></label>
+    <div class="row"><button class="btn primary" id="b-go">Confirm booking</button><button class="btn ghost" id="b-x">Cancel</button></div>
+  `, (m, close) => {
+    $("#b-x", m).onclick = close;
+    $("#b-go", m).onclick = async (e) => {
+      e.target.disabled = true; e.target.textContent = "Booking…";
+      try {
+        await data.book({
+          tutorId: t.uid, tutorName: t.name, tutorEmail: t.email,
+          studentId: user.uid, studentName: profile.name, studentEmail: user.email,
+          date, time, length: t.sessionLength || 30, campus: t.campus,
+          subject: $("#b-subj", m).value, note: $("#b-note", m).value.trim(),
+        });
+        close(); toast("Booked! It's in My sessions."); location.hash = "#/sessions";
+      } catch (x) {
+        close(); toast(x instanceof SlotTakenError ? x.message : "Couldn't book: " + x.message, true);
+        renderTutor(t.uid);
+      }
+    };
+  });
+}
+
+// ---------- my sessions ----------
+async function renderSessions() {
+  app.innerHTML = `<div class="loading">Loading sessions…</div>`;
+  const all = await data.myBookings(user.uid);
+  all.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const upcoming = all.filter((b) => !isPast(b.date, b.time));
+  const past = all.filter((b) => isPast(b.date, b.time)).reverse().slice(0, 20);
+
+  const item = (b, isPastItem) => {
+    const iTutor = b.tutorId === user.uid;
+    const other = iTutor ? { name: b.studentName, email: b.studentEmail } : { name: b.tutorName, email: b.tutorEmail };
+    const d = parseDate(b.date);
+    return `
+      <div class="session ${isPastItem ? "past" : ""}">
+        <div class="datebox"><div class="m">${MONTHS[d.getMonth()]}</div><div class="d">${d.getDate()}</div></div>
+        <div class="grow">
+          <div class="row" style="gap:8px"><b>${esc(b.subject)}</b><span class="pill ${iTutor ? "good" : "accent"}">${iTutor ? "You're tutoring" : "You're the student"}</span></div>
+          <div class="sub">${fmtDate(b.date, true)} · ${fmtTime(b.time)} · ${esc(b.length)} min · ${esc(b.campus || "")}</div>
+          <div class="small">${iTutor ? "Student" : "Tutor"}: <b>${esc(other.name)}</b> · <a href="mailto:${esc(other.email)}">${esc(other.email)}</a></div>
+          ${b.note ? `<div class="small muted" style="margin-top:4px">“${esc(b.note)}”</div>` : ""}
+        </div>
+        ${isPastItem ? "" : `<button class="btn danger" data-cancel="${esc(b.id)}">Cancel</button>`}
+      </div>`;
+  };
+
+  app.innerHTML = `
+    <h1>My sessions</h1>
+    <div class="card" style="margin-top:14px">
+      <h2>Upcoming</h2>
+      ${upcoming.length ? upcoming.map((b) => item(b, false)).join("") : `<div class="empty">No upcoming sessions. <a href="#/tutors">Find a tutor</a>.</div>`}
+    </div>
+    ${past.length ? `<div class="card" style="margin-top:18px"><h2>Past</h2>${past.map((b) => item(b, true)).join("")}</div>` : ""}`;
+
+  $$("[data-cancel]").forEach((btn) => (btn.onclick = () => {
+    const b = all.find((x) => x.id === btn.dataset.cancel);
+    modal(`
+      <h2>Cancel this session?</h2>
+      <div class="sub">${esc(b.subject)} · ${fmtDate(b.date, true)} at ${fmtTime(b.time)}</div>
+      <p class="small muted" style="margin:0">The time opens back up for other students. Let the other person know too.</p>
+      <div class="row"><button class="btn primary" id="c-yes">Yes, cancel it</button><button class="btn ghost" id="c-no">Keep it</button></div>
+    `, (m, close) => {
+      $("#c-no", m).onclick = close;
+      $("#c-yes", m).onclick = async () => {
+        try { await data.cancel(b.id); close(); toast("Session cancelled"); renderSessions(); }
+        catch (x) { close(); toast("Couldn't cancel: " + x.message, true); }
+      };
+    });
+  }));
+}
+
+// ---------- tutor availability editor ----------
+function renderAvailability() {
+  const avail = Object.fromEntries(WEEK_ORDER.map((d) => [d, [...(profile.availability?.[d] || [])]]));
+  let len = Number(profile.sessionLength || 30);
+  let dirty = false;
+
+  app.innerHTML = `
+    <div class="row spread">
+      <div><h1>My availability</h1><p class="sub" style="margin:0">Add the times you're free each week. Students can book any open time for the next ${WEEKS_AHEAD} weeks.</p></div>
+    </div>
+    <div class="card stack" style="margin-top:18px">
+      <div class="row spread">
+        <label class="row small"><b>Session length</b>
+          <select id="len" style="width:auto">${[20, 30, 45, 60].map((m) => `<option value="${m}" ${m === len ? "selected" : ""}>${m} minutes</option>`).join("")}</select>
+        </label>
+        <button class="btn" id="copy-mon" type="button">Copy Monday to Tue–Fri</button>
+      </div>
+      <p class="small muted" style="margin:0">Tip: enter a start <i>and</i> end time to add a whole block at once (e.g. 3:30–5:00 makes 3:30, 4:00, 4:30 with 30-min sessions). Leave “to” empty to add a single time.</p>
+      <div id="days"></div>
+      <div class="row" style="border-top:1px solid var(--line);padding-top:16px">
+        <button class="btn primary big" id="save">Save availability</button>
+        <span class="small muted" id="dirty"></span>
+      </div>
+    </div>`;
+
+  const mark = () => { dirty = true; $("#dirty").textContent = "Unsaved changes"; };
+  const draw = () => {
+    $("#days").innerHTML = WEEK_ORDER.map((d) => `
+      <div class="avail-day">
+        <div class="dname">${DAY_NAMES[d]}</div>
+        <div>
+          <div class="slots">${avail[d].length ? avail[d].map((t) => `<span class="chip">${fmtTime(t)}<button type="button" aria-label="Remove" data-rm="${d}|${t}">×</button></span>`).join("") : `<span class="muted small" style="padding-top:6px">Not available</span>`}</div>
+          <div class="adder">
+            <input type="time" data-from="${d}" step="300"> <span class="muted small">to</span>
+            <input type="time" data-to="${d}" step="300">
+            <button class="btn" type="button" data-add="${d}">Add</button>
+            ${avail[d].length ? `<button class="btn ghost small" type="button" data-clear="${d}">Clear</button>` : ""}
+          </div>
+        </div>
+      </div>`).join("");
+
+    $$("[data-rm]").forEach((b) => (b.onclick = () => {
+      const [d, t] = b.dataset.rm.split("|"); avail[d] = avail[d].filter((x) => x !== t); mark(); draw();
+    }));
+    $$("[data-clear]").forEach((b) => (b.onclick = () => { avail[b.dataset.clear] = []; mark(); draw(); }));
+    $$("[data-add]").forEach((b) => (b.onclick = () => {
+      const d = b.dataset.add;
+      const from = $(`[data-from="${d}"]`).value, to = $(`[data-to="${d}"]`).value;
+      if (!from) return toast("Pick a start time first", true);
+      let add = [from];
+      if (to) {
+        if (toMin(to) - toMin(from) < len) return toast(`The block needs to be at least ${len} minutes long`, true);
+        add = [];
+        for (let m = toMin(from); m + len <= toMin(to); m += len) add.push(fromMin(m));
+      }
+      avail[d] = [...new Set([...avail[d], ...add])].sort();
+      mark(); draw();
+    }));
+  };
+  draw();
+
+  $("#len").onchange = (e) => { len = Number(e.target.value); mark(); };
+  $("#copy-mon").onclick = () => { ["tue", "wed", "thu", "fri"].forEach((d) => (avail[d] = [...avail.mon])); mark(); draw(); };
+  $("#save").onclick = async (e) => {
+    e.target.disabled = true;
+    try {
+      await data.saveProfile(user.uid, { availability: avail, sessionLength: len });
+      profile.availability = avail; profile.sessionLength = len;
+      dirty = false; $("#dirty").textContent = ""; toast("Availability saved");
+    } catch (x) { toast("Couldn't save: " + x.message, true); }
+    e.target.disabled = false;
+  };
+  window.onbeforeunload = () => (dirty ? true : undefined);
+}
+
+boot().catch((e) => {
+  app.innerHTML = `<div class="card empty">Something went wrong starting the site: ${esc(e.message)}</div>`;
+  console.error(e);
+});
+
+</script>
+</body>
+</html>
